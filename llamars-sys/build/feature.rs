@@ -26,6 +26,22 @@ impl Linking {
         Self::Disabled,
     ];
 
+    /// Tie-breaking order when multiple strategies are simultaneously enabled
+    /// (e.g. when a user invokes `cargo --all-features`).
+    ///
+    /// Most "non-destructive" first: `disable-linking` is always safe because
+    /// it skips every C-side action; `load-dynamic` defers everything to the
+    /// runtime; `download-binaries` may use the network but has fallbacks;
+    /// `system` requires a user-supplied path; `source-build` is the heaviest
+    /// and is therefore selected only when explicitly chosen alone.
+    const TIE_BREAK_PRIORITY: &'static [Self] = &[
+        Self::Disabled,
+        Self::LoadDynamic,
+        Self::DownloadBinaries,
+        Self::System,
+        Self::SourceBuild,
+    ];
+
     pub const fn feature_name(self) -> &'static str {
         match self {
             Self::DownloadBinaries => "download-binaries",
@@ -116,11 +132,19 @@ pub fn resolve_linking_strategy() -> Result<Linking, String> {
             quote_join(Linking::ALL.iter().map(|l| l.feature_name()))
         )),
         [single] => Ok(*single),
-        many => Err(format!(
-            "multiple linking strategies are enabled: {}; enable exactly one of: {}",
-            quote_join(many.iter().map(|l| l.feature_name())),
-            quote_join(Linking::ALL.iter().map(|l| l.feature_name()))
-        )),
+        many => {
+            let chosen = Linking::TIE_BREAK_PRIORITY
+                .iter()
+                .copied()
+                .find(|p| many.contains(p))
+                .unwrap_or(Linking::Disabled);
+            println!(
+                "cargo:warning=multiple linking strategies enabled ({}); falling back to `{}`. Pin a single strategy to silence this warning.",
+                quote_join(many.iter().map(|l| l.feature_name())),
+                chosen.feature_name()
+            );
+            Ok(chosen)
+        }
     }
 }
 

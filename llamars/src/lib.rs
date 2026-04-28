@@ -54,6 +54,11 @@
 
 use llamars_sys as _;
 
+#[cfg(feature = "stream")]
+use futures_core as _;
+#[cfg(feature = "tracing")]
+use tracing as _;
+
 pub mod backend;
 pub mod batch;
 pub mod context;

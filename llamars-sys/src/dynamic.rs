@@ -92,6 +92,9 @@ impl LlamaLib {
     /// call.
     pub unsafe fn open(path: impl AsRef<Path>) -> Result<Self, OpenError> {
         let path = path.as_ref().to_path_buf();
+        // SAFETY: Caller upholds the contract documented above (genuine
+        // `llama.cpp` library, matching ABI). `libloading::Library::new` is
+        // sound when those preconditions hold.
         let handle = unsafe { Library::new(&path) }.map_err(|source| OpenError::Load {
             path: path.clone(),
             source,
@@ -108,6 +111,7 @@ impl LlamaLib {
     /// # Safety
     /// See [`LlamaLib::open`].
     pub unsafe fn open_default() -> Result<Self, OpenError> {
+        // SAFETY: Forwards the caller's invariants to `open`.
         unsafe { Self::open(default_lib_name()) }
     }
 
@@ -124,6 +128,8 @@ impl LlamaLib {
         &self,
         name: &'static [u8],
     ) -> Result<libloading::Symbol<'_, T>, OpenError> {
+        // SAFETY: Caller guarantees `T` matches the symbol's ABI; the symbol
+        // lookup itself is sound for any valid (`Library`, name) pair.
         unsafe { self.handle.get(name) }.map_err(|source| OpenError::MissingSymbol {
             symbol: cstr_to_static_str(name),
             source,
@@ -135,7 +141,7 @@ impl LlamaLib {
     /// Used by the high-level wrapper to populate its symbol cache. Direct
     /// consumers of `llamars-sys` rarely need this.
     #[must_use]
-    pub fn handle(&self) -> &Library {
+    pub const fn handle(&self) -> &Library {
         &self.handle
     }
 
@@ -150,5 +156,7 @@ impl LlamaLib {
 /// terminating NUL) back into a `&'static str` for diagnostic messages.
 fn cstr_to_static_str(raw: &'static [u8]) -> &'static str {
     let end = raw.iter().position(|b| *b == 0).unwrap_or(raw.len());
-    core::str::from_utf8(&raw[..end]).unwrap_or("<non-utf8 symbol name>")
+    raw.get(..end)
+        .and_then(|bytes| core::str::from_utf8(bytes).ok())
+        .unwrap_or("<non-utf8 symbol name>")
 }
