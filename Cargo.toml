@@ -9,9 +9,30 @@ edition = "2024"
 rust-version = "1.91"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/qntx-labs/llama.rs"
-description = "LLM inference in Rust."
+homepage = "https://github.com/qntx-labs/llama.rs"
+documentation = "https://docs.rs/llamars"
+authors = ["qntx-labs"]
+keywords = ["llama", "llm", "ai", "ggml", "gguf"]
+categories = ["science", "api-bindings"]
+description = "LLM inference in Rust, powered by llama.cpp."
 
 [workspace.dependencies]
+llamars = { version = "=0.1.0", path = "llamars" }
+llamars-sys = { version = "=0.1.0", path = "llamars-sys" }
+
+thiserror = "2"
+tracing = { version = "0.1", default-features = false }
+smallvec = { version = "1", default-features = false }
+futures-core = { version = "0.3", default-features = false }
+libloading = "0.8"
+
+ureq = { version = "3", default-features = false }
+tar = { version = "0.4", default-features = false }
+zstd = { version = "0.13", default-features = false }
+cmake = "0.1"
+cc = "1"
+bindgen = "0.72"
+sha2 = { version = "0.10", default-features = false }
 
 
 [profile.release]
@@ -19,6 +40,11 @@ codegen-units = 1
 lto = "thin"
 panic = "abort"
 strip = true
+
+[profile.release-with-debug]
+inherits = "release"
+debug = true
+strip = false
 
 [profile.dev]
 debug = true

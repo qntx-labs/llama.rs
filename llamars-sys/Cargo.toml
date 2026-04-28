@@ -5,9 +5,68 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description.workspace = true
+homepage.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+description = "Raw FFI bindings for llama.cpp, with prebuilt binary distribution and runtime backend switching."
+documentation = "https://docs.rs/llamars-sys"
+readme = "README.md"
+links = "llama"
+build = "build.rs"
+include = [
+    "src/",
+    "build/",
+    "build.rs",
+    "wrapper.h",
+    "README.md",
+    "CHANGELOG.md",
+]
+
+[features]
+default = ["download-binaries", "tls-rustls"]
+
+download-binaries = ["dep:ureq", "dep:tar", "dep:zstd"]
+source-build = ["dep:cmake", "dep:cc"]
+load-dynamic = ["dep:libloading"]
+system = []
+disable-linking = []
+
+tls-rustls = ["ureq?/rustls", "ureq?/platform-verifier"]
+tls-rustls-no-provider = ["ureq?/rustls"]
+tls-native = ["ureq?/native-tls"]
+tls-native-vendored = ["ureq?/native-tls", "ureq?/vendored"]
+__tls = []
+
+cpu = []
+cuda12 = ["cpu"]
+cuda13 = ["cpu"]
+vulkan = ["cpu"]
+metal = ["cpu"]
+rocm = ["cpu"]
+
+regenerate-bindings = ["dep:bindgen"]
 
 [dependencies]
+libloading = { workspace = true, optional = true }
+
+[build-dependencies]
+sha2 = { workspace = true }
+ureq = { workspace = true, optional = true, features = ["rustls"] }
+tar = { workspace = true, optional = true }
+zstd = { workspace = true, optional = true }
+cmake = { workspace = true, optional = true }
+cc = { workspace = true, optional = true }
+bindgen = { workspace = true, optional = true }
+
+[package.metadata.docs.rs]
+features = ["download-binaries", "tls-rustls"]
+rustdoc-args = ["--cfg", "docsrs"]
+targets = [
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-apple-darwin",
+]
 
 [lints]
 workspace = true

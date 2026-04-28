@@ -1,0 +1,124 @@
+name: Bindings Regenerate
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Sys Build Matrix"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: bindings-gen
+  cancel-in-progress: false
+
+jobs:
+  regenerate:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {
+              runner: ubuntu-24.04,
+              target: x86_64-unknown-linux-gnu,
+              file: x86_64_unknown_linux_gnu.rs,
+            }
+          - {
+              runner: ubuntu-24.04-arm,
+              target: aarch64-unknown-linux-gnu,
+              file: aarch64_unknown_linux_gnu.rs,
+            }
+          - {
+              runner: windows-2022,
+              target: x86_64-pc-windows-msvc,
+              file: x86_64_pc_windows_msvc.rs,
+            }
+          - {
+              runner: windows-11-arm,
+              target: aarch64-pc-windows-msvc,
+              file: aarch64_pc_windows_msvc.rs,
+            }
+          - {
+              runner: macos-15,
+              target: aarch64-apple-darwin,
+              file: aarch64_apple_darwin.rs,
+            }
+          - {
+              runner: macos-13,
+              target: x86_64-apple-darwin,
+              file: x86_64_apple_darwin.rs,
+            }
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Install LLVM/Clang (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libclang-dev clang
+
+      - name: Regenerate bindings
+        env:
+          LLAMARS_REGENERATE_BINDINGS: "1"
+          TARGET: ${{ matrix.target }}
+        run: cargo build --package llamars-sys --features regenerate-bindings --target ${{ matrix.target }} --no-default-features
+        shell: bash
+
+      - name: Capture generated file
+        run: |
+          set -euo pipefail
+          src=$(find target -name "bindings.rs" -path "*/build/llamars-sys-*/out/*" | head -n1)
+          if [ -z "$src" ]; then
+            echo "No bindings.rs found"; exit 1
+          fi
+          cp "$src" "llamars-sys/src/bindings/${{ matrix.file }}"
+        shell: bash
+
+      - name: Upload artefact
+        uses: actions/upload-artifact@v5
+        with:
+          name: bindings-${{ matrix.target }}
+          path: llamars-sys/src/bindings/${{ matrix.file }}
+
+  commit:
+    needs: regenerate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Download bindings artefacts
+        uses: actions/download-artifact@v5
+        with:
+          path: bindings-staging
+
+      - name: Stage updated bindings
+        run: |
+          set -euo pipefail
+          for src in bindings-staging/**/*.rs; do
+            target="llamars-sys/src/bindings/$(basename "$src")"
+            install -m 0644 "$src" "$target"
+          done
+        shell: bash
+
+      - name: Open pull request
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: bot/regenerate-bindings
+          commit-message: "chore(sys): regenerate bindings"
+          title: "chore(sys): regenerate bindings"
+          labels: automated, bindings
+          body: |
+            Automatically regenerated `llamars-sys` bindings for every supported target.

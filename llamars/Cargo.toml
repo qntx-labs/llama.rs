@@ -5,9 +5,57 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage.workspace = true
+documentation.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
 description.workspace = true
+readme = "README.md"
+include = [
+    "src/",
+    "examples/",
+    "README.md",
+    "CHANGELOG.md",
+]
+
+[features]
+default = ["download-binaries", "tls-rustls"]
+
+download-binaries = ["llamars-sys/download-binaries"]
+source-build = ["llamars-sys/source-build"]
+load-dynamic = ["llamars-sys/load-dynamic"]
+system = ["llamars-sys/system"]
+
+tls-rustls = ["llamars-sys/tls-rustls"]
+tls-rustls-no-provider = ["llamars-sys/tls-rustls-no-provider"]
+tls-native = ["llamars-sys/tls-native"]
+tls-native-vendored = ["llamars-sys/tls-native-vendored"]
+
+cpu = ["llamars-sys/cpu"]
+cuda12 = ["llamars-sys/cuda12"]
+cuda13 = ["llamars-sys/cuda13"]
+vulkan = ["llamars-sys/vulkan"]
+metal = ["llamars-sys/metal"]
+rocm = ["llamars-sys/rocm"]
+
+stream = ["dep:futures-core"]
+tracing = ["dep:tracing"]
 
 [dependencies]
+llamars-sys = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true, optional = true }
+futures-core = { workspace = true, optional = true }
+
+[package.metadata.docs.rs]
+features = ["download-binaries", "tls-rustls", "stream", "tracing"]
+rustdoc-args = ["--cfg", "docsrs"]
+targets = [
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-apple-darwin",
+]
 
 [lints]
 workspace = true

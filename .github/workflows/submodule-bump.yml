@@ -1,0 +1,89 @@
+name: Submodule Bump
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Specific upstream tag to pin (defaults to latest)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: submodule-bump
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Resolve target tag
+        id: target
+        run: |
+          set -euo pipefail
+          if [ -n "${{ github.event.inputs.tag }}" ]; then
+            echo "tag=${{ github.event.inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            tag=$(curl -fsSL https://api.github.com/repos/ggml-org/llama.cpp/releases/latest | jq -r '.tag_name')
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Detect current pin
+        id: current
+        working-directory: llamars-sys/llama.cpp
+        run: |
+          set -euo pipefail
+          current=$(git describe --tags --exact-match 2>/dev/null || git rev-parse HEAD)
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+
+      - name: Skip when already pinned
+        if: steps.target.outputs.tag == steps.current.outputs.current
+        run: |
+          echo "Submodule is already at ${{ steps.target.outputs.tag }}; nothing to do."
+          echo "SKIP=1" >> "$GITHUB_ENV"
+
+      - name: Update submodule
+        if: env.SKIP != '1'
+        working-directory: llamars-sys/llama.cpp
+        run: |
+          set -euo pipefail
+          git fetch --tags origin
+          git checkout "${{ steps.target.outputs.tag }}"
+
+      - name: Bump llamars-sys version
+        if: env.SKIP != '1'
+        run: |
+          set -euo pipefail
+          tag="${{ steps.target.outputs.tag }}"
+          new_version="0.${tag#v}.0"
+          sed -i "s/^version = \"[^\"]*\"$/version = \"${new_version}\"/" Cargo.toml
+          echo "NEW_VERSION=${new_version}" >> "$GITHUB_ENV"
+
+      - name: Open pull request
+        if: env.SKIP != '1'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: bot/submodule-bump-${{ steps.target.outputs.tag }}
+          commit-message: "chore(sys): bump llama.cpp to ${{ steps.target.outputs.tag }}"
+          title: "chore(sys): bump llama.cpp to ${{ steps.target.outputs.tag }}"
+          labels: automated, sys-bump
+          body: |
+            Automated submodule bump to upstream `llama.cpp` `${{ steps.target.outputs.tag }}`.
+
+            - Previous: `${{ steps.current.outputs.current }}`
+            - New: `${{ steps.target.outputs.tag }}`
+            - `llamars-sys` version: `${{ env.NEW_VERSION }}`
+
+            CI will build prebuilt binaries and regenerate bindings on merge.

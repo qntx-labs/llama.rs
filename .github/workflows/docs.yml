@@ -1,0 +1,45 @@
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "llamars/**"
+      - "llamars-sys/**"
+      - "Cargo.toml"
+      - ".github/workflows/docs.yml"
+  pull_request:
+    paths:
+      - "llamars/**"
+      - "llamars-sys/**"
+      - "Cargo.toml"
+      - ".github/workflows/docs.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      RUSTDOCFLAGS: -D warnings --cfg docsrs
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Setup Rust nightly
+        uses: dtolnay/rust-toolchain@nightly
+
+      - name: Build documentation
+        run: |
+          cargo +nightly doc \
+            --no-deps \
+            --workspace \
+            --features stream,tracing \
+            --document-private-items=false
