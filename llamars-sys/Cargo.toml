@@ -60,7 +60,8 @@ cc = { workspace = true, optional = true }
 bindgen = { workspace = true, optional = true }
 
 [package.metadata.docs.rs]
-features = ["download-binaries", "tls-rustls"]
+no-default-features = true
+features = ["load-dynamic"]
 rustdoc-args = ["--cfg", "docsrs"]
 targets = [
     "x86_64-pc-windows-msvc",

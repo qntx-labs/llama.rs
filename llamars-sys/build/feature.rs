@@ -4,6 +4,8 @@
 //! `system`, or `disable-linking` must be active. Multiple selections produce
 //! an explicit error before any heavyweight work begins.
 
+#![allow(dead_code, reason = "populated incrementally during M1")]
+
 use super::vars;
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
@@ -13,6 +15,26 @@ pub enum Linking {
     LoadDynamic,
     System,
     Disabled,
+}
+
+impl Linking {
+    pub const ALL: &'static [Self] = &[
+        Self::DownloadBinaries,
+        Self::SourceBuild,
+        Self::LoadDynamic,
+        Self::System,
+        Self::Disabled,
+    ];
+
+    pub const fn feature_name(self) -> &'static str {
+        match self {
+            Self::DownloadBinaries => "download-binaries",
+            Self::SourceBuild => "source-build",
+            Self::LoadDynamic => "load-dynamic",
+            Self::System => "system",
+            Self::Disabled => "disable-linking",
+        }
+    }
 }
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
@@ -25,101 +47,31 @@ pub enum Backend {
     Rocm,
 }
 
-const ALL_LINKING: &[(Linking, &str)] = &[
-    (Linking::DownloadBinaries, "download-binaries"),
-    (Linking::SourceBuild, "source-build"),
-    (Linking::LoadDynamic, "load-dynamic"),
-    (Linking::System, "system"),
-    (Linking::Disabled, "disable-linking"),
-];
+impl Backend {
+    /// Resolution order: CUDA-13 wins over CUDA-12 if both flags are present,
+    /// then the more-specific accelerators, with CPU as the fallback.
+    pub const PRIORITY: &'static [Self] = &[
+        Self::Cuda13,
+        Self::Cuda12,
+        Self::Vulkan,
+        Self::Metal,
+        Self::Rocm,
+        Self::Cpu,
+    ];
 
-const ALL_BACKENDS: &[(Backend, &str)] = &[
-    (Backend::Cuda13, "cuda13"),
-    (Backend::Cuda12, "cuda12"),
-    (Backend::Vulkan, "vulkan"),
-    (Backend::Metal, "metal"),
-    (Backend::Rocm, "rocm"),
-    (Backend::Cpu, "cpu"),
-];
-
-pub fn declare_rerun_triggers() {
-    println!("cargo:rerun-if-changed=build.rs");
-    println!("cargo:rerun-if-changed=build");
-    println!("cargo:rerun-if-changed=wrapper.h");
-    println!("cargo:rerun-if-changed=src/bindings");
-
-    for (_, name) in ALL_LINKING {
-        println!(
-            "cargo:rerun-if-env-changed=CARGO_FEATURE_{}",
-            to_upper(name)
-        );
-    }
-    for (_, name) in ALL_BACKENDS {
-        println!(
-            "cargo:rerun-if-env-changed=CARGO_FEATURE_{}",
-            to_upper(name)
-        );
-    }
-}
-
-pub fn resolve_linking_strategy() -> Result<Linking, String> {
-    let enabled: Vec<Linking> = ALL_LINKING
-        .iter()
-        .filter(|(_, name)| has_feature(name))
-        .map(|(strategy, _)| *strategy)
-        .collect();
-
-    match enabled.as_slice() {
-        [] => Err(format!(
-            "no linking strategy is enabled; enable exactly one of: {}",
-            join_features(ALL_LINKING)
-        )),
-        [single] => Ok(*single),
-        many => Err(format!(
-            "multiple linking strategies are enabled: {:?}; enable exactly one of: {}",
-            many,
-            join_features(ALL_LINKING)
-        )),
-    }
-}
-
-#[allow(dead_code, reason = "populated incrementally during M1")]
-pub fn resolve_backend() -> Backend {
-    for (backend, name) in ALL_BACKENDS {
-        if has_feature(name) {
-            return *backend;
+    pub const fn feature_name(self) -> &'static str {
+        match self {
+            Self::Cpu => "cpu",
+            Self::Cuda12 => "cuda12",
+            Self::Cuda13 => "cuda13",
+            Self::Vulkan => "vulkan",
+            Self::Metal => "metal",
+            Self::Rocm => "rocm",
         }
     }
-    Backend::Cpu
-}
 
-#[allow(dead_code, reason = "populated incrementally during M1")]
-pub fn cuda_version_override() -> Option<&'static str> {
-    match vars::get(vars::CUDA_VERSION).as_deref() {
-        Some("12") => Some("cu12"),
-        Some("13") => Some("cu13"),
-        _ => None,
-    }
-}
-
-fn has_feature(name: &str) -> bool {
-    std::env::var(format!("CARGO_FEATURE_{}", to_upper(name))).is_ok()
-}
-
-fn to_upper(name: &str) -> String {
-    name.to_uppercase().replace('-', "_")
-}
-
-fn join_features(table: &[(Linking, &str)]) -> String {
-    table
-        .iter()
-        .map(|(_, n)| format!("`{n}`"))
-        .collect::<Vec<_>>()
-        .join(", ")
-}
-
-impl Backend {
-    pub fn feature_set(self) -> &'static str {
+    /// Identifier matching the `dist.txt` `feature_set` column.
+    pub const fn feature_set(self) -> &'static str {
         match self {
             Self::Cpu => "none",
             Self::Cuda12 => "cu12",
@@ -129,4 +81,81 @@ impl Backend {
             Self::Rocm => "rocm",
         }
     }
+}
+
+pub fn declare_rerun_triggers() {
+    println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=build");
+    println!("cargo:rerun-if-changed=wrapper.h");
+    println!("cargo:rerun-if-changed=src/bindings");
+
+    for linking in Linking::ALL {
+        println!(
+            "cargo:rerun-if-env-changed=CARGO_FEATURE_{}",
+            to_cargo_env(linking.feature_name())
+        );
+    }
+    for backend in Backend::PRIORITY {
+        println!(
+            "cargo:rerun-if-env-changed=CARGO_FEATURE_{}",
+            to_cargo_env(backend.feature_name())
+        );
+    }
+}
+
+pub fn resolve_linking_strategy() -> Result<Linking, String> {
+    let enabled: Vec<Linking> = Linking::ALL
+        .iter()
+        .copied()
+        .filter(|l| has_feature(l.feature_name()))
+        .collect();
+
+    match enabled.as_slice() {
+        [] => Err(format!(
+            "no linking strategy is enabled; enable exactly one of: {}",
+            quote_join(Linking::ALL.iter().map(|l| l.feature_name()))
+        )),
+        [single] => Ok(*single),
+        many => Err(format!(
+            "multiple linking strategies are enabled: {}; enable exactly one of: {}",
+            quote_join(many.iter().map(|l| l.feature_name())),
+            quote_join(Linking::ALL.iter().map(|l| l.feature_name()))
+        )),
+    }
+}
+
+pub fn resolve_backend() -> Backend {
+    Backend::PRIORITY
+        .iter()
+        .copied()
+        .find(|b| has_feature(b.feature_name()))
+        .unwrap_or(Backend::Cpu)
+}
+
+pub fn cuda_version_override() -> Option<&'static str> {
+    match vars::get(vars::CUDA_VERSION).as_deref() {
+        Some("12") => Some("cu12"),
+        Some("13") => Some("cu13"),
+        _ => None,
+    }
+}
+
+fn has_feature(name: &str) -> bool {
+    std::env::var(format!("CARGO_FEATURE_{}", to_cargo_env(name))).is_ok()
+}
+
+fn to_cargo_env(name: &str) -> String {
+    name.to_uppercase().replace('-', "_")
+}
+
+fn quote_join<I, S>(items: I) -> String
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<str>,
+{
+    items
+        .into_iter()
+        .map(|n| format!("`{}`", n.as_ref()))
+        .collect::<Vec<_>>()
+        .join(", ")
 }

@@ -1,7 +1,8 @@
 //! Production-ready, fully safe Rust bindings to
 //! [llama.cpp](https://github.com/ggml-org/llama.cpp).
 //!
-//! `llamars` provides two layers of API on top of [`llamars-sys`]:
+//! `llamars` provides two layers of API on top of the `llamars-sys`
+//! ([crates.io](https://crates.io/crates/llamars-sys)) FFI crate:
 //!
 //! - **Low-level safe API** (modules [`backend`], [`model`], [`context`],
 //!   [`tokenizer`], [`batch`], [`sampler`]) hews close to the upstream C
@@ -32,7 +33,7 @@
 //!
 //! `llamars` follows strict [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 //! Breaking changes occur only at minor version bumps before `1.0` and major
-//! bumps thereafter. The companion [`llamars-sys`] crate is pinned with `=`
+//! bumps thereafter. The companion `llamars-sys` crate is pinned with `=`
 //! requirements and may break between any two versions.
 
 #![forbid(unsafe_code)]

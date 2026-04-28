@@ -13,98 +13,42 @@
     non_snake_case,
     non_upper_case_globals,
     missing_docs,
+    missing_debug_implementations,
+    missing_copy_implementations,
+    unsafe_code,
     clippy::all,
     clippy::pedantic,
     clippy::nursery,
     clippy::cargo,
+    clippy::missing_safety_doc,
+    clippy::undocumented_unsafe_blocks,
+    clippy::multiple_unsafe_ops_per_block,
+    rustdoc::all,
+    rustdoc::broken_intra_doc_links,
+    rustdoc::bare_urls,
+    rustdoc::invalid_html_tags,
     reason = "bindgen output cannot satisfy our project-wide lints"
 )]
 
 #[cfg(feature = "regenerate-bindings")]
 include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
 
-#[cfg(all(
-    not(feature = "regenerate-bindings"),
-    target_os = "windows",
-    target_arch = "x86_64",
-    target_env = "msvc"
-))]
-mod x86_64_pc_windows_msvc;
-#[cfg(all(
-    not(feature = "regenerate-bindings"),
-    target_os = "windows",
-    target_arch = "x86_64",
-    target_env = "msvc"
-))]
-pub use x86_64_pc_windows_msvc::*;
+macro_rules! committed_bindings {
+    ($($cfg:meta => $module:ident),+ $(,)?) => {
+        $(
+            #[cfg(all(not(feature = "regenerate-bindings"), $cfg))]
+            mod $module;
+            #[cfg(all(not(feature = "regenerate-bindings"), $cfg))]
+            pub use $module::*;
+        )+
+    };
+}
 
-#[cfg(all(
-    not(feature = "regenerate-bindings"),
-    target_os = "windows",
-    target_arch = "aarch64",
-    target_env = "msvc"
-))]
-mod aarch64_pc_windows_msvc;
-#[cfg(all(
-    not(feature = "regenerate-bindings"),
-    target_os = "windows",
-    target_arch = "aarch64",
-    target_env = "msvc"
-))]
-pub use aarch64_pc_windows_msvc::*;
-
-#[cfg(all(
-    not(feature = "regenerate-bindings"),
-    target_os = "linux",
-    target_arch = "x86_64",
-    target_env = "gnu"
-))]
-mod x86_64_unknown_linux_gnu;
-#[cfg(all(
-    not(feature = "regenerate-bindings"),
-    target_os = "linux",
-    target_arch = "x86_64",
-    target_env = "gnu"
-))]
-pub use x86_64_unknown_linux_gnu::*;
-
-#[cfg(all(
-    not(feature = "regenerate-bindings"),
-    target_os = "linux",
-    target_arch = "aarch64",
-    target_env = "gnu"
-))]
-mod aarch64_unknown_linux_gnu;
-#[cfg(all(
-    not(feature = "regenerate-bindings"),
-    target_os = "linux",
-    target_arch = "aarch64",
-    target_env = "gnu"
-))]
-pub use aarch64_unknown_linux_gnu::*;
-
-#[cfg(all(
-    not(feature = "regenerate-bindings"),
-    target_os = "macos",
-    target_arch = "aarch64"
-))]
-mod aarch64_apple_darwin;
-#[cfg(all(
-    not(feature = "regenerate-bindings"),
-    target_os = "macos",
-    target_arch = "aarch64"
-))]
-pub use aarch64_apple_darwin::*;
-
-#[cfg(all(
-    not(feature = "regenerate-bindings"),
-    target_os = "macos",
-    target_arch = "x86_64"
-))]
-mod x86_64_apple_darwin;
-#[cfg(all(
-    not(feature = "regenerate-bindings"),
-    target_os = "macos",
-    target_arch = "x86_64"
-))]
-pub use x86_64_apple_darwin::*;
+committed_bindings! {
+    all(target_os = "windows", target_arch = "x86_64", target_env = "msvc") => x86_64_pc_windows_msvc,
+    all(target_os = "windows", target_arch = "aarch64", target_env = "msvc") => aarch64_pc_windows_msvc,
+    all(target_os = "linux", target_arch = "x86_64", target_env = "gnu") => x86_64_unknown_linux_gnu,
+    all(target_os = "linux", target_arch = "aarch64", target_env = "gnu") => aarch64_unknown_linux_gnu,
+    all(target_os = "macos", target_arch = "aarch64") => aarch64_apple_darwin,
+    all(target_os = "macos", target_arch = "x86_64") => x86_64_apple_darwin,
+}

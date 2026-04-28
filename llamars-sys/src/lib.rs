@@ -15,7 +15,8 @@
 //! - `source-build`: invokes the upstream `CMake` project against the bundled
 //!   `llama.cpp` submodule. Requires a C/C++ toolchain and `CMake`.
 //! - `load-dynamic`: emits no link directives. Consumers load the library at
-//!   runtime via [`dynamic::LlamaLib::open`].
+//!   runtime via `LlamaLib::open` from the `dynamic` module (only available
+//!   when the `load-dynamic` feature is enabled).
 //! - `system`: links against a user-provided library directory specified via
 //!   `LLAMARS_LIB_PATH` or `LLAMA_LIB_DIR`.
 //! - `disable-linking`: skip linking entirely (intended for downstream crates
@@ -25,8 +26,8 @@
 //!
 //! The crate version follows the synthetic scheme `0.<llamacpp_tag>.<patch>`
 //! and intentionally does **not** follow Semantic Versioning. Pin it with `=`
-//! requirements and rely on the higher-level [`llamars`] crate for a
-//! stability-tracked surface.
+//! requirements and rely on the higher-level
+//! [`llamars`](https://docs.rs/llamars) crate for a stability-tracked surface.
 
 #![allow(
     unsafe_code,

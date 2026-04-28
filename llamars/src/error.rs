@@ -1,8 +1,8 @@
 //! Error type and `Result` alias for the entire `llamars` crate.
 //!
-//! Sub-module errors compose into [`Error`] through `#[from]` conversions, so
-//! callers can match exhaustively at any boundary while keeping return types
-//! short.
+//! Sub-module errors compose into the top-level [`enum@Error`] through
+//! `#[from]` conversions, so callers can match exhaustively at any boundary
+//! while keeping return types short.
 
 use thiserror::Error;
 

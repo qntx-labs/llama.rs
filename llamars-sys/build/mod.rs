@@ -60,9 +60,21 @@ fn try_run() -> Result<(), String> {
         feature::Linking::Disabled => log::info!("linking is disabled (`disable-linking` feature)"),
     }
 
-    #[cfg(feature = "regenerate-bindings")]
-    bindgen::regenerate().map_err(|err| format!("bindgen regeneration failed: {err}"))?;
+    dispatch_bindgen()?;
+    Ok(())
+}
 
+#[cfg(feature = "regenerate-bindings")]
+fn dispatch_bindgen() -> Result<(), String> {
+    let manifest_dir = std::path::PathBuf::from(
+        std::env::var("CARGO_MANIFEST_DIR").map_err(|_| "CARGO_MANIFEST_DIR is not set")?,
+    );
+    let inputs = bindgen::Inputs::from_submodule(&manifest_dir)?;
+    bindgen::regenerate(&inputs).map(|_| ())
+}
+
+#[cfg(not(feature = "regenerate-bindings"))]
+fn dispatch_bindgen() -> Result<(), String> {
     Ok(())
 }
 

@@ -1,4 +1,4 @@
-//! Token batch builder consumed by [`crate::context::Context::decode`].
+//! Token batch builder consumed by `Context::decode` (see [`crate::context`]).
 
 use crate::error::{BatchError, Result};
 use crate::tokenizer::Token;

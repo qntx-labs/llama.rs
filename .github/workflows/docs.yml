@@ -27,6 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       RUSTDOCFLAGS: -D warnings --cfg docsrs
+      LLAMARS_OFFLINE: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -36,10 +37,13 @@ jobs:
       - name: Setup Rust nightly
         uses: dtolnay/rust-toolchain@nightly
 
+      - name: Cache cargo registry
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: docs
+
       - name: Build documentation
         run: |
           cargo +nightly doc \
             --no-deps \
-            --workspace \
-            --features stream,tracing \
-            --document-private-items=false
+            --workspace

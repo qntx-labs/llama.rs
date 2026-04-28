@@ -1,5 +1,5 @@
 [workspace]
-members = ["llamars", "llamars-sys"]
+members = ["llamars", "llamars-sys", "xtask"]
 default-members = ["llamars"]
 resolver = "3"
 

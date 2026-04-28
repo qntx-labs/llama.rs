@@ -5,7 +5,7 @@
 //! 80% case (single model, single user prompt) without forcing users to wire
 //! up the lower layers themselves.
 //!
-//! Iterator-based generation is always available; [`futures_core::Stream`]
+//! Iterator-based generation is always available; `futures_core::Stream`
 //! adaptation is gated behind the `stream` feature. Both are scaffolded here
 //! and finished in M3.
 
