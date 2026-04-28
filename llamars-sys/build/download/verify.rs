@@ -12,7 +12,8 @@ pub fn sha256(path: &Path, expected_hex: &str) -> Result<(), String> {
     if expected_hex.is_empty() {
         return Ok(());
     }
-    let actual = compute(path).map_err(|err| format!("could not hash `{}`: {err}", path.display()))?;
+    let actual =
+        compute(path).map_err(|err| format!("could not hash `{}`: {err}", path.display()))?;
     if !actual.eq_ignore_ascii_case(expected_hex) {
         return Err(format!(
             "checksum mismatch for `{}`: expected {expected_hex}, got {actual}",

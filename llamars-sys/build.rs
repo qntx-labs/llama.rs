@@ -5,7 +5,8 @@
     clippy::cargo,
     unreachable_pub,
     missing_docs,
-    unused_crate_dependencies
+    unused_crate_dependencies,
+    reason = "Build script is internal; relaxed lints are appropriate"
 )]
 
 #[path = "build/mod.rs"]

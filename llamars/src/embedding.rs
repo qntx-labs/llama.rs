@@ -36,8 +36,10 @@ impl Embedding {
     }
 }
 
-/// Stub future implementation hook to surface the [`EmbeddingError`] type.
-#[allow(clippy::missing_errors_doc)]
+/// Placeholder hook used to keep [`EmbeddingError`] visible during M1.
+///
+/// Replaced in M2 by real embedding extraction APIs.
+#[doc(hidden)]
 pub fn _todo_marker() -> Result<Embedding> {
     Err(EmbeddingError::Unsupported.into())
 }

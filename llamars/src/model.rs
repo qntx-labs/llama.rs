@@ -45,6 +45,9 @@ impl Model {
     /// host's filesystem encoding.
     pub fn load_with(path: impl AsRef<Path>, _params: ModelParams) -> Result<Self> {
         let _ = path.as_ref();
-        Err(ModelError::Load { path: String::new() }.into())
+        Err(ModelError::Load {
+            path: String::new(),
+        }
+        .into())
     }
 }

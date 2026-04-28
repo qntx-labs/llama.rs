@@ -25,11 +25,14 @@ pub fn download(url: &str, dest: &Path) -> Result<(), String> {
         return Err(format!("HTTP status {status} when downloading `{url}`"));
     }
 
-    let parent = dest.parent().ok_or_else(|| format!("invalid destination path: {dest:?}"))?;
+    let parent = dest
+        .parent()
+        .ok_or_else(|| format!("invalid destination path: {dest:?}"))?;
     std::fs::create_dir_all(parent).map_err(|err| format!("could not create cache dir: {err}"))?;
 
     let staging = dest.with_extension("partial");
-    let file = File::create(&staging).map_err(|err| format!("could not create cache file: {err}"))?;
+    let file =
+        File::create(&staging).map_err(|err| format!("could not create cache file: {err}"))?;
     let mut writer = BufWriter::new(file);
 
     let mut body = response.into_body();
@@ -43,13 +46,18 @@ pub fn download(url: &str, dest: &Path) -> Result<(), String> {
             Err(err) if err.kind() == io::ErrorKind::Interrupted => continue,
             Err(err) => return Err(format!("read error while downloading `{url}`: {err}")),
         };
-        writer.write_all(&buffer[..read]).map_err(|err| format!("write error: {err}"))?;
+        writer
+            .write_all(&buffer[..read])
+            .map_err(|err| format!("write error: {err}"))?;
     }
 
-    writer.flush().map_err(|err| format!("flush error: {err}"))?;
+    writer
+        .flush()
+        .map_err(|err| format!("flush error: {err}"))?;
     drop(writer);
 
-    std::fs::rename(&staging, dest).map_err(|err| format!("could not finalise cache file: {err}"))?;
+    std::fs::rename(&staging, dest)
+        .map_err(|err| format!("could not finalise cache file: {err}"))?;
     Ok(())
 }
 

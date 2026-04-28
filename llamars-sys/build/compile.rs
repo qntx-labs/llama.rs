@@ -40,7 +40,8 @@ fn locate_source_dir() -> Result<PathBuf, String> {
         return Ok(PathBuf::from(custom));
     }
 
-    let manifest_dir = std::env::var("CARGO_MANIFEST_DIR").map_err(|_| "CARGO_MANIFEST_DIR is not set".to_owned())?;
+    let manifest_dir = std::env::var("CARGO_MANIFEST_DIR")
+        .map_err(|_| "CARGO_MANIFEST_DIR is not set".to_owned())?;
     let candidate = PathBuf::from(manifest_dir).join(SUBMODULE_RELATIVE);
     if !candidate.join(LLAMA_HEADER).exists() {
         return Err(format!(

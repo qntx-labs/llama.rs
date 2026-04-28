@@ -4,7 +4,7 @@
 //! across linking strategies (operating system family, library prefix/suffix
 //! conventions).
 
-#![allow(dead_code)]
+#![allow(dead_code, reason = "populated incrementally during M1")]
 
 use std::env;
 
@@ -63,7 +63,12 @@ impl Target {
             Ok("musl") => Env::Musl,
             _ => Env::Other,
         };
-        Self { triple, os, arch, env }
+        Self {
+            triple,
+            os,
+            arch,
+            env,
+        }
     }
 
     pub fn static_lib_name(&self, stem: &str) -> String {

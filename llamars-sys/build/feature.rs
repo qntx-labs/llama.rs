@@ -49,10 +49,16 @@ pub fn declare_rerun_triggers() {
     println!("cargo:rerun-if-changed=src/bindings");
 
     for (_, name) in ALL_LINKING {
-        println!("cargo:rerun-if-env-changed=CARGO_FEATURE_{}", to_upper(name));
+        println!(
+            "cargo:rerun-if-env-changed=CARGO_FEATURE_{}",
+            to_upper(name)
+        );
     }
     for (_, name) in ALL_BACKENDS {
-        println!("cargo:rerun-if-env-changed=CARGO_FEATURE_{}", to_upper(name));
+        println!(
+            "cargo:rerun-if-env-changed=CARGO_FEATURE_{}",
+            to_upper(name)
+        );
     }
 }
 
@@ -77,7 +83,7 @@ pub fn resolve_linking_strategy() -> Result<Linking, String> {
     }
 }
 
-#[allow(dead_code)]
+#[allow(dead_code, reason = "populated incrementally during M1")]
 pub fn resolve_backend() -> Backend {
     for (backend, name) in ALL_BACKENDS {
         if has_feature(name) {
@@ -87,7 +93,7 @@ pub fn resolve_backend() -> Backend {
     Backend::Cpu
 }
 
-#[allow(dead_code)]
+#[allow(dead_code, reason = "populated incrementally during M1")]
 pub fn cuda_version_override() -> Option<&'static str> {
     match vars::get(vars::CUDA_VERSION).as_deref() {
         Some("12") => Some("cu12"),

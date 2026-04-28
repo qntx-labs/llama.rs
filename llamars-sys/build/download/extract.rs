@@ -12,7 +12,8 @@ pub fn tar_zst(archive: &Path, dest: &Path) -> Result<(), String> {
 
     let file = File::open(archive).map_err(|err| format!("could not open archive: {err}"))?;
     let reader = BufReader::new(file);
-    let decoder = zstd::Decoder::new(reader).map_err(|err| format!("could not initialise zstd decoder: {err}"))?;
+    let decoder = zstd::Decoder::new(reader)
+        .map_err(|err| format!("could not initialise zstd decoder: {err}"))?;
     let mut archive = tar::Archive::new(decoder);
     archive
         .unpack(dest)

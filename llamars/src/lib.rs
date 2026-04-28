@@ -37,6 +37,21 @@
 
 #![forbid(unsafe_code)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
+#![allow(
+    missing_copy_implementations,
+    clippy::unnecessary_wraps,
+    clippy::missing_const_for_fn,
+    clippy::unused_self,
+    clippy::needless_pass_by_value,
+    clippy::module_name_repetitions,
+    reason = "M1 step 0 scaffolding placeholders; replaced with real handles in M2"
+)]
+#![allow(
+    clippy::error_impl_error,
+    reason = "`Error` is the conventional top-level name for crate-level error types"
+)]
+
+use llamars_sys as _;
 
 pub mod backend;
 pub mod batch;

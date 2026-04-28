@@ -56,7 +56,9 @@ impl EngineBuilder {
     /// Returns [`EngineError::BuilderMissing`] when required fields have not
     /// been set, or propagates underlying load errors.
     pub fn build(self) -> Result<Engine> {
-        let path = self.model_path.ok_or(EngineError::BuilderMissing { field: "model_path" })?;
+        let path = self.model_path.ok_or(EngineError::BuilderMissing {
+            field: "model_path",
+        })?;
         let model = Model::load(path)?;
         Ok(Engine { _model: model })
     }

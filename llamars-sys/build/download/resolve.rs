@@ -23,7 +23,8 @@ impl Dist {
 }
 
 pub fn resolve(backend: Backend) -> Result<Dist, String> {
-    let target = env::var("TARGET").map_err(|_| "TARGET environment variable is not set".to_owned())?;
+    let target =
+        env::var("TARGET").map_err(|_| "TARGET environment variable is not set".to_owned())?;
 
     if let Some(custom_url) = vars::get(vars::PREBUILT_OVERRIDE_URL) {
         return Ok(Dist {
@@ -51,7 +52,10 @@ pub fn resolve(backend: Backend) -> Result<Dist, String> {
 }
 
 fn lookup(target: &str, feature_set: &str) -> Option<Dist> {
-    DIST_TABLE.lines().filter_map(parse_line).find(|d| d.target == target && d.feature_set == feature_set)
+    DIST_TABLE
+        .lines()
+        .filter_map(parse_line)
+        .find(|d| d.target == target && d.feature_set == feature_set)
 }
 
 fn parse_line(line: &str) -> Option<Dist> {
@@ -67,5 +71,10 @@ fn parse_line(line: &str) -> Option<Dist> {
     if feature_set.is_empty() || target.is_empty() || url.is_empty() || sha256.is_empty() {
         return None;
     }
-    Some(Dist { feature_set, target, url, sha256 })
+    Some(Dist {
+        feature_set,
+        target,
+        url,
+        sha256,
+    })
 }

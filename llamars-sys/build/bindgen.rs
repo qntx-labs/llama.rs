@@ -19,7 +19,8 @@ pub fn regenerate() -> Result<(), String> {
         return Ok(());
     }
 
-    let manifest_dir = env::var("CARGO_MANIFEST_DIR").map_err(|_| "CARGO_MANIFEST_DIR is not set".to_owned())?;
+    let manifest_dir =
+        env::var("CARGO_MANIFEST_DIR").map_err(|_| "CARGO_MANIFEST_DIR is not set".to_owned())?;
     let manifest_dir = PathBuf::from(manifest_dir);
     let header = manifest_dir.join(HEADER);
     let include = manifest_dir.join(SUBMODULE_INCLUDE);
@@ -28,13 +29,19 @@ pub fn regenerate() -> Result<(), String> {
         return Err(format!("`{}` is missing", header.display()));
     }
     if !include.exists() {
-        return Err(format!("`{}` is missing; ensure the submodule is checked out", include.display()));
+        return Err(format!(
+            "`{}` is missing; ensure the submodule is checked out",
+            include.display()
+        ));
     }
 
     let target_triple = env::var("TARGET").unwrap_or_default();
     let out_dir = env::var_os("OUT_DIR").ok_or("OUT_DIR is not set")?;
     let out_path = PathBuf::from(out_dir).join("bindings.rs");
-    log::info!("regenerating bindings for `{target_triple}` into `{}`", out_path.display());
+    log::info!(
+        "regenerating bindings for `{target_triple}` into `{}`",
+        out_path.display()
+    );
 
     let bindings = bindgen::Builder::default()
         .header(header.to_string_lossy())
@@ -58,8 +65,13 @@ pub fn regenerate() -> Result<(), String> {
         .generate()
         .map_err(|err| format!("bindgen failed: {err}"))?;
 
-    bindings.write_to_file(&out_path).map_err(|err| format!("could not write bindings: {err}"))?;
-    println!("cargo:rustc-env=LLAMARS_SYS_REGENERATED_BINDINGS={}", out_path.display());
+    bindings
+        .write_to_file(&out_path)
+        .map_err(|err| format!("could not write bindings: {err}"))?;
+    println!(
+        "cargo:rustc-env=LLAMARS_SYS_REGENERATED_BINDINGS={}",
+        out_path.display()
+    );
     Ok(())
 }
 

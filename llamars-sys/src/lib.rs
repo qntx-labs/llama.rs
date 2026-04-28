@@ -12,8 +12,8 @@
 //! - `download-binaries` (default): fetches a prebuilt artefact from
 //!   `qntx-labs/llama.rs` GitHub Releases that matches the active target and
 //!   backend feature.
-//! - `source-build`: invokes the upstream CMake project against the bundled
-//!   `llama.cpp` submodule. Requires a C/C++ toolchain and CMake.
+//! - `source-build`: invokes the upstream `CMake` project against the bundled
+//!   `llama.cpp` submodule. Requires a C/C++ toolchain and `CMake`.
 //! - `load-dynamic`: emits no link directives. Consumers load the library at
 //!   runtime via [`dynamic::LlamaLib::open`].
 //! - `system`: links against a user-provided library directory specified via

@@ -4,7 +4,7 @@
 //!   notes only when the script's exit code is non-zero or when `-vv` is used.
 //! - `warning!` and `error!` always surface to the user regardless of verbosity.
 
-#![allow(unused_macros)]
+#![allow(unused_macros, reason = "info macro is conditionally used")]
 
 macro_rules! info {
     ($($arg:tt)*) => {{
@@ -29,5 +29,8 @@ macro_rules! error {
 
 pub(crate) use error;
 pub(crate) use info;
-#[allow(unused_imports)]
+#[allow(
+    unused_imports,
+    reason = "warning macro is conditionally used by future modules"
+)]
 pub(crate) use warning;

@@ -4,13 +4,17 @@
 //! with the variables actually consulted, avoiding silent staleness when an
 //! environment-driven option is added or renamed.
 
-#![allow(dead_code)]
+#![allow(dead_code, reason = "populated incrementally during M1")]
 
 pub const VERBOSE: &str = "LLAMARS_SYS_VERBOSE";
 
 pub const REGENERATE_BINDINGS: &str = "LLAMARS_REGENERATE_BINDINGS";
 
-pub const SKIP_DOWNLOAD: &[&str] = &["CARGO_NET_OFFLINE", "LLAMARS_SKIP_DOWNLOAD", "LLAMARS_OFFLINE"];
+pub const SKIP_DOWNLOAD: &[&str] = &[
+    "CARGO_NET_OFFLINE",
+    "LLAMARS_SKIP_DOWNLOAD",
+    "LLAMARS_OFFLINE",
+];
 
 pub const PREBUILT_CACHE_DIR: &str = "LLAMARS_PREBUILT_CACHE_DIR";
 

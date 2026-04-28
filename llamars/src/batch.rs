@@ -14,7 +14,10 @@ impl Batch {
     /// Allocate a new batch with `capacity` token slots.
     #[must_use]
     pub fn with_capacity(capacity: usize) -> Self {
-        Self { capacity, tokens: Vec::with_capacity(capacity) }
+        Self {
+            capacity,
+            tokens: Vec::with_capacity(capacity),
+        }
     }
 
     /// Append a single token to the batch.

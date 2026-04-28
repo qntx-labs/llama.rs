@@ -11,8 +11,12 @@ use super::log;
 use super::vars;
 
 pub fn run() -> Result<(), String> {
-    let lib_dir = vars::get_any(vars::SYSTEM_LIB_PATH)
-        .ok_or_else(|| format!("set one of {:?} to use the `system` feature", vars::SYSTEM_LIB_PATH))?;
+    let lib_dir = vars::get_any(vars::SYSTEM_LIB_PATH).ok_or_else(|| {
+        format!(
+            "set one of {:?} to use the `system` feature",
+            vars::SYSTEM_LIB_PATH
+        )
+    })?;
     let lib_dir = PathBuf::from(lib_dir);
     if !lib_dir.is_dir() {
         return Err(format!("`{}` is not a directory", lib_dir.display()));

@@ -64,12 +64,16 @@ fn cache_root() -> Result<PathBuf, String> {
     let mut path = PathBuf::from(target_dir);
     path.push("llamars-sys-prebuilt-cache");
     if !path.exists() {
-        std::fs::create_dir_all(&path).map_err(|err| format!("could not create cache dir: {err}"))?;
+        std::fs::create_dir_all(&path)
+            .map_err(|err| format!("could not create cache dir: {err}"))?;
     }
     Ok(path)
 }
 
-#[allow(dead_code)]
+#[allow(
+    dead_code,
+    reason = "exposed for future helpers to map backend to dist key"
+)]
 fn dist_for(backend: Backend) -> &'static str {
     backend.feature_set()
 }

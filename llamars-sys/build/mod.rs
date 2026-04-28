@@ -5,7 +5,21 @@
 //! so misconfigurations fail with a clear diagnostic rather than a confusing
 //! linker error.
 
-#![allow(unreachable_pub, dead_code, unused_macros, missing_docs)]
+#![allow(
+    unreachable_pub,
+    dead_code,
+    unused_macros,
+    missing_docs,
+    clippy::shadow_unrelated,
+    clippy::indexing_slicing,
+    clippy::collapsible_if,
+    clippy::exit,
+    clippy::disallowed_methods,
+    clippy::enum_variant_names,
+    clippy::missing_errors_doc,
+    clippy::missing_panics_doc,
+    reason = "Build script is internal; relaxed lints are appropriate"
+)]
 
 mod feature;
 mod link;

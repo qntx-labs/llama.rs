@@ -3,7 +3,7 @@
 //! Centralising these calls avoids subtle bugs from typos in directive names
 //! and makes it easy to swap in alternative search-path discovery later.
 
-#![allow(dead_code)]
+#![allow(dead_code, reason = "populated incrementally during M1")]
 
 use std::path::Path;
 
